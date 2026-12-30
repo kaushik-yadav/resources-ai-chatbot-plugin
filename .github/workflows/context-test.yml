@@ -1,0 +1,44 @@
+name: Context test
+
+on:
+  push:
+    branches:
+      - answer-context-test
+
+permissions:
+  contents: read
+
+jobs:
+  answer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      OLLAMA_FLASH_ATTENTION: "1"
+      OLLAMA_KV_CACHE_TYPE: "q8_0"
+      OLLAMA_LLM_LIBRARY: "cpu_avx2"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install and start Ollama
+        run: |
+          mkdir -p results
+          curl -fsSL https://ollama.com/install.sh -o /tmp/install-ollama.sh
+          sh /tmp/install-ollama.sh
+          bash chatbot-core/tests/eval/scripts/start_ollama_service.sh results
+          ollama pull qwen3:4b-instruct
+          ollama --version | tee results/version.txt
+
+      - name: Answer the questions
+        run: python3 context-test/run.py ${{ matrix.shard }} 12 results/answers-${{ matrix.shard }}.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: answers-${{ matrix.shard }}
+          path: results/
+          retention-days: 30
