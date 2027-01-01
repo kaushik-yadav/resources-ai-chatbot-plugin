@@ -1,9 +1,9 @@
-name: Context test
+name: Sources test
 
 on:
   push:
     branches:
-      - answer-context-test
+      - answer-sources-test
 
 permissions:
   contents: read
@@ -11,11 +11,11 @@ permissions:
 jobs:
   answer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     env:
       OLLAMA_FLASH_ATTENTION: "1"
       OLLAMA_KV_CACHE_TYPE: "q8_0"
@@ -34,7 +34,7 @@ jobs:
           ollama --version | tee results/version.txt
 
       - name: Answer the questions
-        run: python3 context-test/run.py ${{ matrix.shard }} 12 results/answers-${{ matrix.shard }}.json
+        run: python3 sources-test/run.py ${{ matrix.shard }} 20 results/answers-${{ matrix.shard }}.json
 
       - uses: actions/upload-artifact@v7
         if: always()
