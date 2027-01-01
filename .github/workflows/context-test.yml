@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - answer-sources-test
+  workflow_dispatch:
 
 permissions:
   contents: read
