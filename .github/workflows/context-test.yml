@@ -1,9 +1,9 @@
-name: Sources test
+name: Passage numbers test
 
 on:
   push:
     branches:
-      - answer-sources-test
+      - passage-numbers-test
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 jobs:
   answer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -31,11 +31,11 @@ jobs:
           curl -fsSL https://ollama.com/install.sh -o /tmp/install-ollama.sh
           sh /tmp/install-ollama.sh
           bash chatbot-core/tests/eval/scripts/start_ollama_service.sh results
-          ollama pull qwen3:4b-instruct
+          ollama pull mistral:7b-instruct-v0.2-q4_K_M
           ollama --version | tee results/version.txt
 
       - name: Answer the questions
-        run: python3 sources-test/run.py ${{ matrix.shard }} 20 results/answers-${{ matrix.shard }}.json
+        run: python3 numbers-test/run.py ${{ matrix.shard }} 20 results/answers-${{ matrix.shard }}.json
 
       - uses: actions/upload-artifact@v7
         if: always()
